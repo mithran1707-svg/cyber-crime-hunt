@@ -57,7 +57,13 @@ export default function AdminDashboard() {
       <div className="panel p-5">
         <div className="label-tag text-inkdim mb-3">Participants per Stage</div>
         <div className="space-y-2">
-          {state.stages.map((s: any) => (
+          {(state.stages ?? []).length === 0 && (
+            <div className="text-inkdim text-sm">
+              No stages found. Check that supabase/schema.sql has been run in your Supabase project
+              and that SUPABASE_SERVICE_ROLE_KEY (not the anon key) is set in Vercel.
+            </div>
+          )}
+          {(state.stages ?? []).map((s: any) => (
             <div key={s.key} className="flex items-center gap-3 text-sm">
               <span className={`status-dot ${s.is_released ? "bg-neon" : "bg-border"}`} />
               <span className="w-48 shrink-0 text-inkdim">{s.title}</span>

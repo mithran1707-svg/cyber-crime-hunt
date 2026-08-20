@@ -1,0 +1,83 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background: rgba(0, 255, 178, 0.3);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #05070a;
+}
+::-webkit-scrollbar-thumb {
+  background: #1c2833;
+  border-radius: 4px;
+}
+
+@layer components {
+  .panel {
+    @apply bg-panel border border-border rounded-lg;
+  }
+
+  .panel-glow {
+    @apply panel shadow-neon;
+  }
+
+  .case-card {
+    @apply bg-panel2 border border-border rounded-lg p-4 relative overflow-hidden;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-neon text-black font-bold uppercase tracking-wide px-5 py-3 text-sm transition-all active:scale-95 hover:shadow-neon disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-neon2 text-neon2 font-bold uppercase tracking-wide px-5 py-3 text-sm transition-all active:scale-95 hover:bg-neon2/10 disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-alert text-white font-bold uppercase tracking-wide px-5 py-3 text-sm transition-all active:scale-95 hover:shadow-alert disabled:opacity-40 disabled:pointer-events-none;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-border text-ink px-4 py-2 text-sm transition-all hover:border-neon hover:text-neon;
+  }
+
+  .input-field {
+    @apply w-full bg-black/40 border border-border rounded-md px-4 py-3 text-ink placeholder-inkdim focus:outline-none focus:border-neon focus:ring-1 focus:ring-neon transition-colors;
+  }
+
+  .label-tag {
+    @apply text-xs uppercase tracking-[0.2em] text-neon2 font-bold;
+  }
+
+  .terminal-text {
+    @apply font-mono text-neon;
+  }
+
+  .status-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+  }
+}
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  93% { opacity: 0.4; }
+  94% { opacity: 1; }
+}
+.flicker {
+  animation: flicker 6s infinite;
+}

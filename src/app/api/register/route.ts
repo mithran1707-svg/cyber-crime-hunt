@@ -48,13 +48,16 @@ export async function POST(req: NextRequest) {
     }
 
     // Generate next sequential unique ID: CCH-001, CCH-002, ...
-    const { count, error: countError } = await supabase
+    // (Using a normal select instead of `head: true` count — that combination
+    // triggers a PGRST125 "Invalid path" error through some serverless/edge
+    // fetch layers, including Vercel.)
+    const { data: existingIds, error: countError } = await supabase
       .from("participants")
-      .select("*", { count: "exact", head: true });
+      .select("id");
 
     if (countError) throw countError;
 
-    const nextNumber = (count ?? 0) + 1;
+    const nextNumber = (existingIds?.length ?? 0) + 1;
     const uniqueId = `CCH-${String(nextNumber).padStart(3, "0")}`;
     const sessionToken = generateParticipantSessionToken();
 

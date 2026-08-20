@@ -85,16 +85,21 @@ export async function GET() {
     }
 
     if (currentStage.type === "results" && eventState?.results_released) {
-      const { count: correctTotal } = await supabase
+      // Using normal selects instead of `head: true` counts — that combination
+      // can trigger a PGRST125 "Invalid path" error through some serverless/edge
+      // fetch layers, including Vercel.
+      const { data: correctAnswerRows } = await supabase
         .from("answers")
-        .select("*", { count: "exact", head: true })
+        .select("id")
         .eq("participant_id", participant.id)
         .eq("is_correct", true);
+      const correctTotal = correctAnswerRows?.length ?? 0;
 
-      const { count: rankAbove } = await supabase
+      const { data: aboveRows } = await supabase
         .from("participants")
-        .select("*", { count: "exact", head: true })
+        .select("id")
         .gt("score", participant.score);
+      const rankAbove = aboveRows?.length ?? 0;
 
       currentStagePayload = {
         key: currentStage.key,

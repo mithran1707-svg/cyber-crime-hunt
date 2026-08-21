@@ -23,9 +23,17 @@ export default function EventBuilderPage() {
   const [selectedStageId, setSelectedStageId] = useState<string | null>(null);
   const [savingEvent, setSavingEvent] = useState(false);
   const [tab, setTab] = useState<"event" | "stages">("stages");
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   async function loadAll() {
+    setLoadError(null);
     const [evRes, stRes] = await Promise.all([fetch("/api/admin/event"), fetch("/api/admin/stages")]);
+    if (!evRes.ok || !stRes.ok) {
+      const failed = !evRes.ok ? evRes : stRes;
+      const body = await failed.json().catch(() => ({}));
+      setLoadError(`Failed to load event data (${failed.status}): ${body.error ?? "unknown error"}. Try refreshing — if it persists, check Vercel logs.`);
+      return;
+    }
     const evData = await evRes.json();
     const stData = await stRes.json();
     setEvent(evData.event);
@@ -67,6 +75,12 @@ export default function EventBuilderPage() {
           Stages, Evidence & Questions
         </button>
       </div>
+
+      {loadError && (
+        <div className="panel border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
+          {loadError}
+        </div>
+      )}
 
       {tab === "event" && event && (
         <div className="panel p-6 space-y-4 max-w-2xl">
@@ -136,12 +150,17 @@ function AddStageButton({ onAdded }: { onAdded: () => void }) {
   async function handleAdd() {
     setBusy(true);
     const key = `custom_${Date.now()}`;
-    await fetch("/api/admin/stages", {
+    const res = await fetch("/api/admin/stages", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key, title: "New Stage", type: "generic" })
     });
     setBusy(false);
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      alert(`Could not add stage: ${body.error ?? res.status}`);
+      return;
+    }
     onAdded();
   }
   return (

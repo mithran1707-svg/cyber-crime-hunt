@@ -20,7 +20,18 @@ export function getSupabase(): SupabaseClient {
   }
 
   client = createClient(url, key, {
-    auth: { persistSession: false, autoRefreshToken: false }
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      // IMPORTANT: Next.js patches the global fetch() to add its own caching/
+      // deduping layer. On Vercel this has been known to intermittently
+      // corrupt or mix up concurrent outgoing requests to external APIs like
+      // Supabase's PostgREST endpoint — surfacing as random PGRST125 "Invalid
+      // path" errors on totally unrelated tables/queries that work fine most
+      // of the time. Passing cache: "no-store" explicitly opts every Supabase
+      // request out of that layer.
+      fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+        fetch(input, { ...init, cache: "no-store" })
+    }
   });
   return client;
 }

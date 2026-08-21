@@ -10,7 +10,14 @@ export async function GET() {
 
   const supabase = getSupabase();
   const { data, error } = await supabase.from("events").select("*").limit(1).maybeSingle();
-  if (error) return NextResponse.json({ error: "Could not load event." }, { status: 500 });
+  if (error) {
+    console.error("admin/event GET error", error);
+    return NextResponse.json({ error: `${error.code ?? ""} ${error.message ?? "Could not load event."}`.trim() }, { status: 500 });
+  }
+  if (!data) {
+    console.error("admin/event GET: no event row found in events table");
+    return NextResponse.json({ error: "No row exists in the events table. Insert one via Supabase Table Editor or re-run seed.sql." }, { status: 500 });
+  }
   return NextResponse.json({ event: data });
 }
 

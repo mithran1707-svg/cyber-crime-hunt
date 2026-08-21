@@ -10,7 +10,10 @@ export async function GET() {
 
   const supabase = getSupabase();
   const { data: stages, error } = await supabase.from("stages").select("*").order("order_index", { ascending: true });
-  if (error) return NextResponse.json({ error: "Could not load stages." }, { status: 500 });
+  if (error) {
+    console.error("admin/stages GET error", error);
+    return NextResponse.json({ error: `${error.code ?? ""} ${error.message ?? "Could not load stages."}`.trim() }, { status: 500 });
+  }
 
   const { data: evidence } = await supabase.from("evidence").select("*").order("order_index", { ascending: true });
   const { data: questions } = await supabase.from("questions").select("*").order("order_index", { ascending: true });
